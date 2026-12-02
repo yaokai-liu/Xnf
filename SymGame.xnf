@@ -19,8 +19,8 @@ TermIntro = TermApplication
          | TermAtom;
 TermAtom = Argument
          | TypeIntro
-         | NUM_LITERAL
-         | IDENTIFIER;
+         | VAL_LITERAL
+         | VARIABLE;
 Argument = LEFT_PARENTHESIS Term RIGHT_PARENTHESIS;
 TermBody = LEFT_CURLY_BRACKET Term RIGHT_CURLY_BRACKET;
 
@@ -50,12 +50,12 @@ TermApplication = TermIntro Argument;
 LambdaFunction = LAMBDA Parameter TermBody
                | LAMBDA Parameter LambdaFunction;
 
-PairCompose = PAIR LEFT_CURLY_BRACKET TermAtom COMMA Term RIGHT_CURLY_BRACKET;
-CopairCompose = COPAIR LEFT_CURLY_BRACKET TermAtom COMMA Term RIGHT_CURLY_BRACKET;
+PairCompose = LEFT_CURLY_BRACKET TermAtom COMMA Term RIGHT_CURLY_BRACKET;
+CopairCompose = LEFT_CURLY_BRACKET TermAtom COLON TypeAtom RIGHT_CURLY_BRACKET;
 
-PairDecompose = TermIntro DOT NUM_LITERAL;
-CopairDecompose = IF LEFT_PARENTHESIS Term COLON TypeAtom RIGHT_PARENTHESIS TermBody ELSE TermBody
-                | IF LEFT_PARENTHESIS Term COLON TypeAtom RIGHT_PARENTHESIS TermBody ELSE CopairDecompose;
+PairDecompose = TermIntro DOT VAL_LITERAL;
+CopairDecompose = Argument QUESTION_MARK TermBody COLON TermBody
+                | Argument QUESTION_MARK TermBody COLON CopairDecompose;
 
 PathType = TermIntro DOUBLE_EQUAL TermIntro DOUBLE_COLON TypeAtom;
 PathApplication = TermIntro AT TermAtom;
