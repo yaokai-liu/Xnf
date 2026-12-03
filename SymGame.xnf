@@ -1,5 +1,5 @@
 
-Sentence = Definition | LambdaFunction;
+Sentence = Definition | Term SEMICOLON;
 
 Definition = DEFINE Parameter TermBody
            | TYPEDEF Declaration SEMICOLON;
@@ -11,8 +11,8 @@ Term = LambdaFunction
      | CopairDecompose
      | CopairCompose
      | PairCompose
-     | ReflTerm
-     | TermIntro;
+     | TermIntro
+     | ReflTerm;
 TermIntro = TermApplication
          | PathApplication
          | PairDecompose
