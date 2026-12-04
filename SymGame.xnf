@@ -39,8 +39,8 @@ TypeAtom = LEFT_ANGLE_BRACKET Type RIGHT_ANGLE_BRACKET
          | TYPE;
 
 FunctionType = TypeAtom RIGHT_ARROW Type;
-ProductType = LEFT_ANGLE_BRACKET TypeAtom AND Type RIGHT_ANGLE_BRACKET;
-CoproductType = LEFT_ANGLE_BRACKET TypeAtom OR Type RIGHT_ANGLE_BRACKET;
+ProductType = TypeAtom AND Type;
+CoproductType = TypeAtom OR Type;
 
 TypeApplication = TypeIntro Argument;
 DependentFunctionType = PROD Parameter RIGHT_ARROW Type;
@@ -51,7 +51,8 @@ LambdaFunction = LAMBDA Parameter TermBody
                | LAMBDA Parameter LambdaFunction;
 
 PairCompose = LEFT_CURLY_BRACKET TermAtom COMMA Term RIGHT_CURLY_BRACKET;
-CopairCompose = LEFT_CURLY_BRACKET TermAtom COLON TypeAtom RIGHT_CURLY_BRACKET;
+CopairCompose = LEFT_CURLY_BRACKET TermAtom COLON OR TypeAtom RIGHT_CURLY_BRACKET
+              | LEFT_CURLY_BRACKET TermAtom COLON TypeAtom OR RIGHT_CURLY_BRACKET;
 
 PairDecompose = TermIntro DOT VAL_LITERAL;
 CopairDecompose = Argument QUESTION_MARK TermBody COLON TermBody
