@@ -1,22 +1,26 @@
 
-Sentence = Definition | Term SEMICOLON;
+Sentences = Sentences Sentence | Sentence;
+Sentence = Definition | Theorem | Namespace;
 
-Definition = DEFINE Parameter TermBody
-           | TYPEDEF Declaration SEMICOLON;
+Namespace = NAMESPACE IDENTIFIER SEMICOLON;
+Definition = DEFINE Declaration TermBody
+           | TYPEDEF Declaration SEMICOLON
+           | InductiveDefinition;
 
-Declaration = IDENTIFIER COLON TypeAtom;
-Parameter = LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS;
+Declaration = IDENTIFIER COLON Type;
 
 Term = LambdaFunction
      | CopairDecompose
      | CopairCompose
      | PairCompose
+     | Deductive
      | TermIntro
      | ReflTerm;
 TermIntro = TermApplication
-         | PathApplication
-         | PairDecompose
-         | TermAtom;
+          | PathApplication
+          | PairDecompose
+          | TermAtom;
+
 TermAtom = Argument
          | TypeIntro
          | VAL_LITERAL
@@ -35,29 +39,63 @@ Type = DependentFunctionType
 TypeIntro = TypeApplication
           | TypeAtom;
 TypeAtom = LEFT_ANGLE_BRACKET Type RIGHT_ANGLE_BRACKET
+         | NOT TermIntro
          | UNIVERSE
          | TYPE;
 
-FunctionType = TypeAtom RIGHT_ARROW Type;
-ProductType = TypeAtom AND Type;
-CoproductType = TypeAtom OR Type;
+FunctionType = TypeIntro RIGHT_ARROW Type;
+ProductType = TypeIntro TIMES Type;
+CoproductType = TypeIntro PLUS Type;
 
 TypeApplication = TypeIntro Argument;
-DependentFunctionType = PROD Parameter RIGHT_ARROW Type;
-DependentPairType = SUM Parameter AND Type;
+DependentFunctionType = PROD LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS Type;
+DependentPairType = SUM LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS Type;
 
 TermApplication = TermIntro Argument;
-LambdaFunction = LAMBDA Parameter TermBody
-               | LAMBDA Parameter LambdaFunction;
+TermParamApplication = TermParamApplication LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS
+                     | TermIntro;
+LambdaFunction = LAMBDA LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS TermBody
+               | LAMBDA LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS LambdaFunction;
 
 PairCompose = LEFT_CURLY_BRACKET TermAtom COMMA Term RIGHT_CURLY_BRACKET;
-CopairCompose = LEFT_CURLY_BRACKET TermAtom COLON OR TypeAtom RIGHT_CURLY_BRACKET
-              | LEFT_CURLY_BRACKET TermAtom COLON TypeAtom OR RIGHT_CURLY_BRACKET;
+CopairCompose = LEFT_CURLY_BRACKET TermAtom INL TypeAtom RIGHT_CURLY_BRACKET
+              | LEFT_CURLY_BRACKET TermAtom INR TypeAtom RIGHT_CURLY_BRACKET;
 
-PairDecompose = TermIntro DOT VAL_LITERAL;
+PairDecompose = TermIntro DOT INL | TermIntro DOT INR;
 CopairDecompose = Argument QUESTION_MARK TermBody COLON TermBody
                 | Argument QUESTION_MARK TermBody COLON CopairDecompose;
 
-PathType = TermIntro DOUBLE_EQUAL TermIntro DOUBLE_COLON TypeAtom;
+InductiveDefinition = INDUCTIVE Declaration LEFT_CURLY_BRACKET InductiveSentences InductiveInduction InductiveRecursion RIGHT_CURLY_BRACKET
+                    | INDUCTIVE Declaration LEFT_CURLY_BRACKET InductiveSentences InductiveRecursion RIGHT_CURLY_BRACKET
+                    | INDUCTIVE Declaration LEFT_CURLY_BRACKET RIGHT_CURLY_BRACKET;
+InductiveSentences = InductiveSentences InductiveBranch
+                   | InductiveSentences InductiveAxiom
+                   | InductiveBranch
+                   | InductiveAxiom;
+InductiveBranch = WITH Declaration SEMICOLON;
+InductiveAxiom = AXIOM Declaration SEMICOLON;
+InductiveInduction = INDUCTOR Declaration SEMICOLON;
+InductiveRecursion = RECURSOR Declaration SEMICOLON;
+
+Deductive = MATCH Argument LEFT_CURLY_BRACKET DeductiveCases RIGHT_CURLY_BRACKET;
+DeductiveCases = DeductiveCases DeductiveCase
+               | DeductiveCase;
+DeductiveCase = CASE TermParamApplication COLON TermBody
+              | CASE TermParamApplication COLON TermIntro SEMICOLON;
+
+Theorem = THEOREM Declaration LEFT_CURLY_BRACKET Proof RIGHT_CURLY_BRACKET;
+Proof = Proof ProofSentence | ProofSentence;
+ProofSentence = CONFLICT THEOREM_NAME SEMICOLON
+              | EXACT Term SEMICOLON
+              | Rewritten
+              | Theorem;
+Rewritten = MEANS Type FROM THEOREM_NAME SEMICOLON
+          | MEANS AUTO FROM THEOREM_NAME SEMICOLON
+          | MEANS Type BY TermIntro SEMICOLON
+          | MEANS Type BY TACTIC SEMICOLON
+          | INTRO Declaration SEMICOLON
+          | MEANS Type SEMICOLON;
+
+PathType = TermIntro EQUAL TermIntro COLON Type;
 PathApplication = TermIntro AT TermAtom;
 ReflTerm = REFL Argument;
