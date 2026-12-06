@@ -20,7 +20,6 @@ TermIntro = TermApplication
           | PathApplication
           | PairDecompose
           | TermAtom;
-
 TermAtom = Argument
          | TypeIntro
          | VAL_LITERAL
@@ -36,12 +35,11 @@ Type = DependentFunctionType
      | ProductType
      | PathType
      | TypeIntro;
-TypeIntro = TypeApplication
-          | TypeAtom;
-TypeAtom = LEFT_ANGLE_BRACKET Type RIGHT_ANGLE_BRACKET
-         | NOT TermIntro
-         | UNIVERSE
-         | TYPE;
+TypeIntro = LEFT_ANGLE_BRACKET Type RIGHT_ANGLE_BRACKET
+          | TypeApplication
+          | NOT TermIntro
+          | UNIVERSE
+          | TYPE;
 
 FunctionType = TypeIntro RIGHT_ARROW Type;
 ProductType = TypeIntro TIMES Type;
@@ -57,9 +55,9 @@ TermParamApplication = TermParamApplication LEFT_PARENTHESIS Declaration RIGHT_P
 LambdaFunction = LAMBDA LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS TermBody
                | LAMBDA LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS LambdaFunction;
 
-PairCompose = LEFT_CURLY_BRACKET TermAtom COMMA Term RIGHT_CURLY_BRACKET;
-CopairCompose = LEFT_CURLY_BRACKET TermAtom INL TypeAtom RIGHT_CURLY_BRACKET
-              | LEFT_CURLY_BRACKET TermAtom INR TypeAtom RIGHT_CURLY_BRACKET;
+PairCompose = LEFT_CURLY_BRACKET TermIntro COMMA TermIntro RIGHT_CURLY_BRACKET;
+CopairCompose = LEFT_CURLY_BRACKET TermIntro INL TermIntro RIGHT_CURLY_BRACKET
+              | LEFT_CURLY_BRACKET TermIntro INR TermIntro RIGHT_CURLY_BRACKET;
 
 PairDecompose = TermIntro DOT INL | TermIntro DOT INR;
 CopairDecompose = Argument QUESTION_MARK TermBody COLON TermBody
@@ -75,7 +73,7 @@ InductiveSentences = InductiveSentences InductiveBranch
 InductiveBranch = WITH Declaration SEMICOLON;
 InductiveAxiom = AXIOM Declaration SEMICOLON;
 InductiveInduction = INDUCTOR Declaration SEMICOLON;
-InductiveRecursion = RECURSOR Declaration SEMICOLON;
+InductiveRecursion = RECURSOR Declaration TermBody;
 
 Deductive = MATCH Argument LEFT_CURLY_BRACKET DeductiveCases RIGHT_CURLY_BRACKET;
 DeductiveCases = DeductiveCases DeductiveCase
@@ -87,14 +85,23 @@ Theorem = THEOREM Declaration LEFT_CURLY_BRACKET Proof RIGHT_CURLY_BRACKET;
 Proof = Proof ProofSentence | ProofSentence;
 ProofSentence = CONFLICT THEOREM_NAME SEMICOLON
               | EXACT Term SEMICOLON
-              | Rewritten
-              | Theorem;
-Rewritten = MEANS Type FROM THEOREM_NAME SEMICOLON
-          | MEANS AUTO FROM THEOREM_NAME SEMICOLON
-          | MEANS Type BY TermIntro SEMICOLON
-          | MEANS Type BY TACTIC SEMICOLON
-          | INTRO Declaration SEMICOLON
-          | MEANS Type SEMICOLON;
+              | Definition
+              | PropRewritten
+              | Theorem
+              | PropRefine;
+PropRewritten = MEANS Type FROM THEOREM_NAME SEMICOLON
+              | MEANS AUTO FROM THEOREM_NAME SEMICOLON
+              | MEANS Type BY TermBody SEMICOLON
+              | MEANS AUTO BY TermBody SEMICOLON
+              | MEANS Type BY TACTIC SEMICOLON
+              | MEANS AUTO BY TACTIC SEMICOLON
+              | THEREIS Declaration SEMICOLON
+              | INTRO Declaration SEMICOLON
+              | MEANS Type SEMICOLON;
+PropRefine = SINCE Type FROM THEOREM_NAME SEMICOLON
+           | SINCE Type BY TermBody SEMICOLON
+           | SINCE Type BY TACTIC SEMICOLON
+           | SINCE Type SEMICOLON;
 
 PathType = TermIntro EQUAL TermIntro COLON Type;
 PathApplication = TermIntro AT TermAtom;
