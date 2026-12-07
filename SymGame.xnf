@@ -1,13 +1,17 @@
 
-Sentences = Sentences Sentence | Sentence;
-Sentence = Definition | Theorem | Namespace;
+Sentences = Sentences Sentence | Sentence
+          | Sentences Namespace | Namespace;
 
 Namespace = NAMESPACE IDENTIFIER SEMICOLON;
+Sentence = Definition | Theorem;
+
 Definition = DEFINE Declaration TermBody
            | TYPEDEF Declaration SEMICOLON
            | InductiveDefinition;
 
 Declaration = IDENTIFIER COLON Type;
+Parameter = LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS;
+Intrometer = LEFT_SQUARE_BRACKET Declaration RIGHT_SQUARE_BRACKET;
 
 Term = LambdaFunction
      | CopairDecompose
@@ -16,17 +20,17 @@ Term = LambdaFunction
      | Deductive
      | TermIntro
      | ReflTerm;
-TermIntro = TermApplication
-          | PathApplication
+TermIntro = TermIntro AT TermAtom
+          | TermIntro Argument
           | PairDecompose
           | TermAtom;
 TermAtom = Argument
          | TypeIntro
          | VAL_LITERAL
+         | PARAMETER
          | VARIABLE;
 Argument = LEFT_PARENTHESIS Term RIGHT_PARENTHESIS;
 TermBody = LEFT_CURLY_BRACKET Term RIGHT_CURLY_BRACKET;
-
 
 Type = DependentFunctionType
      | DependentPairType
@@ -36,8 +40,9 @@ Type = DependentFunctionType
      | PathType
      | TypeIntro;
 TypeIntro = LEFT_ANGLE_BRACKET Type RIGHT_ANGLE_BRACKET
-          | TypeApplication
+          | TypeIntro Argument
           | NOT TermIntro
+          | TYPE_PARAMETER
           | UNIVERSE
           | TYPE;
 
@@ -45,15 +50,13 @@ FunctionType = TypeIntro RIGHT_ARROW Type;
 ProductType = TypeIntro TIMES Type;
 CoproductType = TypeIntro PLUS Type;
 
-TypeApplication = TypeIntro Argument;
-DependentFunctionType = PROD LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS Type;
-DependentPairType = SUM LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS Type;
+DependentFunctionType = PROD Parameter Type;
+DependentPairType = SUM Parameter Type;
 
-TermApplication = TermIntro Argument;
-TermParamApplication = TermParamApplication LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS
+TermParamApplication = TermParamApplication Intrometer
                      | TermIntro;
-LambdaFunction = LAMBDA LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS TermBody
-               | LAMBDA LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS LambdaFunction;
+LambdaFunction = LAMBDA Parameter TermBody
+               | LAMBDA Parameter LambdaFunction;
 
 PairCompose = LEFT_CURLY_BRACKET TermIntro COMMA TermIntro RIGHT_CURLY_BRACKET;
 CopairCompose = LEFT_CURLY_BRACKET TermIntro INL TermIntro RIGHT_CURLY_BRACKET
@@ -104,5 +107,4 @@ PropRefine = SINCE Type FROM THEOREM_NAME SEMICOLON
            | SINCE Type SEMICOLON;
 
 PathType = TermIntro EQUAL TermIntro COLON Type;
-PathApplication = TermIntro AT TermAtom;
 ReflTerm = REFL Argument;
