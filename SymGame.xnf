@@ -10,7 +10,9 @@ Definition = DEFINE Declaration TermBody
            | InductiveDefinition;
 
 Declaration = IDENTIFIER COLON Type;
-Parameter = LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS;
+Polymeter = IDENTIFIER COLON POLY_UNIVERSE;
+Parameter = LEFT_PARENTHESIS Declaration RIGHT_PARENTHESIS
+          | LEFT_PARENTHESIS Polymeter RIGHT_PARENTHESIS;
 Intrometer = LEFT_SQUARE_BRACKET Declaration RIGHT_SQUARE_BRACKET;
 
 Term = LambdaFunction
@@ -52,17 +54,17 @@ CoproductType = TypeIntro PLUS Type;
 
 DependentFunctionType = PROD Parameter Type;
 DependentPairType = SUM Parameter Type;
-
-TermParamApplication = TermParamApplication Intrometer
-                     | TermIntro;
 LambdaFunction = LAMBDA Parameter TermBody
                | LAMBDA Parameter LambdaFunction;
 
-PairCompose = LEFT_CURLY_BRACKET TermIntro COMMA TermIntro RIGHT_CURLY_BRACKET;
-CopairCompose = LEFT_CURLY_BRACKET TermIntro INL TermIntro RIGHT_CURLY_BRACKET
-              | LEFT_CURLY_BRACKET TermIntro INR TermIntro RIGHT_CURLY_BRACKET;
+TermParamApplication = TermParamApplication Intrometer
+                     | TermIntro;
 
-PairDecompose = TermIntro DOT INL | TermIntro DOT INR;
+PairCompose = LEFT_CURLY_BRACKET TermIntro COMMA TermIntro RIGHT_CURLY_BRACKET;
+CopairCompose = LEFT_CURLY_BRACKET TermIntro INL TypeIntro RIGHT_CURLY_BRACKET
+              | LEFT_CURLY_BRACKET TermIntro INR TypeIntro RIGHT_CURLY_BRACKET;
+
+PairDecompose = TermIntro DOT LEFT | TermIntro DOT RIGHT;
 CopairDecompose = Argument QUESTION_MARK TermBody COLON TermBody
                 | Argument QUESTION_MARK TermBody COLON CopairDecompose;
 
